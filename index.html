@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediChain — Project Presentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap"
+    rel="stylesheet" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --teal: #0ABFBC;
+      --teal2: #00D4AA;
+      --indigo: #3949AB;
+      --bg: #0A0E1A;
+      --card: rgba(255, 255, 255, 0.04);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #E8EDF5;
+      --muted: #8892A4;
+      --accent: #0ABFBC;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .deck {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      transform: translateX(60px);
+      padding: 56px 72px;
+      overflow: hidden;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: all;
+      transform: translateX(0);
+    }
+
+    .slide.exit {
+      opacity: 0;
+      transform: translateX(-60px);
+    }
+
+    .bg-mesh {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 60% 60% at 80% 10%, rgba(10, 191, 188, .12) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 10% 80%, rgba(57, 73, 171, .15) 0%, transparent 60%),
+        var(--bg);
+    }
+
+    .bg-mesh::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, .02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .02) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    .slide>* {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* NAV */
+    #nav {
+      position: fixed;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 100;
+      background: rgba(13, 19, 33, .85);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 24px;
+    }
+
+    #nav button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 18px;
+      cursor: pointer;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .2s;
+    }
+
+    #nav button:hover {
+      background: var(--card);
+      color: var(--teal);
+    }
+
+    #slide-info {
+      color: var(--muted);
+      font-size: 13px;
+      min-width: 60px;
+      text-align: center;
+    }
+
+    .dot-track {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: all .3s;
+      cursor: pointer;
+    }
+
+    .dot.active {
+      background: var(--teal);
+      width: 18px;
+      border-radius: 3px;
+    }
+
+    #btn-fs {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .2s;
+    }
+
+    #btn-fs:hover {
+      background: var(--card);
+      color: var(--teal);
+    }
+
+    /* TYPOGRAPHY */
+    .slide-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 16px;
+    }
+
+    .slide-title {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.15;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .slide-sub {
+      font-size: clamp(.95rem, 1.5vw, 1.15rem);
+      color: var(--muted);
+      font-weight: 400;
+      line-height: 1.6;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, var(--teal), #5DADE2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hl {
+      color: var(--teal);
+      font-weight: 600;
+    }
+
+    .divider {
+      width: 48px;
+      height: 3px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--teal), var(--teal2));
+      margin: 20px 0 28px;
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 28px;
+      transition: transform .2s;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+    }
+
+    .card-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .card-grid.cols2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .card-grid.cols3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .card-grid.cols4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .card-body {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* BADGE */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(10, 191, 188, .12);
+      border: 1px solid rgba(10, 191, 188, .25);
+      color: var(--teal);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    /* CODE */
+    .code-block {
+      background: #0D1321;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      color: #A8D8EA;
+    }
+
+    .code-block .c-key {
+      color: #0ABFBC;
+    }
+
+    .code-block .c-val {
+      color: #F8D775;
+    }
+
+    .code-block .c-op {
+      color: var(--muted);
+    }
+
+    .code-block .c-num {
+      color: #5DADE2;
+    }
+
+    .code-block .c-com {
+      color: #4A5568;
+      font-style: italic;
+    }
+
+    /* FORMULA */
+    .formula {
+      background: linear-gradient(135deg, rgba(10, 191, 188, .08), rgba(93, 173, 226, .08));
+      border: 1px solid rgba(10, 191, 188, .2);
+      border-radius: 12px;
+      padding: 16px 24px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(13px, 1.2vw, 15px);
+      color: #fff;
+      text-align: center;
+    }
+
+    /* PIPELINE */
+    .pipeline {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+    }
+
+    .pipe-step {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 12px;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .pipe-label {
+      color: #fff;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .pipe-sub {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 2px;
+    }
+
+    .pipe-arrow {
+      width: 28px;
+      flex-shrink: 0;
+      text-align: center;
+      color: var(--teal);
+      font-size: 18px;
+    }
+
+    /* WEIGHT TABLE */
+    .weight-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .weight-table th {
+      background: rgba(10, 191, 188, .1);
+      color: var(--teal);
+      font-weight: 600;
+      padding: 10px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .weight-table td {
+      padding: 10px 16px;
+      color: var(--text);
+      border-bottom: 1px solid rgba(255, 255, 255, .04);
+    }
+
+    .weight-table tr:hover td {
+      background: rgba(255, 255, 255, .02);
+    }
+
+    /* LAYOUTS */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+    }
+
+    /* CHECK LIST */
+    .check-list {
+      list-style: none;
+    }
+
+    .check-list li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 14px;
+      color: var(--text);
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .check-list li::before {
+      content: '–';
+      color: var(--teal);
+      font-size: 13px;
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
+
+    /* COVER */
+    .cover-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .big-title {
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -2px;
+    }
+
+    .cover-desc {
+      font-size: clamp(1rem, 1.6vw, 1.25rem);
+      color: var(--muted);
+      max-width: 560px;
+      margin: 24px 0 40px;
+      line-height: 1.7;
+    }
+
+    .team-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-right: 10px;
+      margin-bottom: 10px;
+    }
+
+    .team-pill strong {
+      color: var(--text);
+    }
+
+    /* OVERVIEW LIST */
+    .overview-list {
+      list-style: none;
+      counter-reset: ov;
+    }
+
+    .overview-list li {
+      counter-increment: ov;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      padding: 14px 20px;
+      border-radius: 10px;
+      transition: background .2s;
+      cursor: default;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .overview-list li:hover {
+      background: var(--card);
+    }
+
+    .overview-list li::before {
+      content: counter(ov, decimal-leading-zero);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--teal);
+      min-width: 28px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* HIGHLIGHT BOX */
+    .highlight-box {
+      background: linear-gradient(135deg, rgba(10, 191, 188, .08) 0%, rgba(57, 73, 171, .08) 100%);
+      border: 1px solid rgba(10, 191, 188, .18);
+      border-radius: 16px;
+      padding: 24px 28px;
+    }
+
+    /* METRIC */
+    .metric-row {
+      display: flex;
+      gap: 16px;
+    }
+
+    .metric {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+      text-align: center;
+    }
+
+    .metric .m-val {
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      font-weight: 800;
+      color: var(--teal);
+      line-height: 1;
+    }
+
+    .metric .m-lbl {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* SLIDE NUM */
+    .slide-num {
+      position: absolute;
+      top: 32px;
+      right: 72px;
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 1px;
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .slide.active .anim {
+      animation: fadeUp .5s ease both;
+    }
+
+    .slide.active .anim:nth-child(1) {
+      animation-delay: .05s;
+    }
+
+    .slide.active .anim:nth-child(2) {
+      animation-delay: .12s;
+    }
+
+    .slide.active .anim:nth-child(3) {
+      animation-delay: .20s;
+    }
+
+    .slide.active .anim:nth-child(4) {
+      animation-delay: .28s;
+    }
+
+    .slide.active .anim:nth-child(5) {
+      animation-delay: .36s;
+    }
+
+    /* REFS */
+    .ref-list {
+      list-style: none;
+    }
+
+    .ref-list li {
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      line-height: 1.5;
+    }
+
+    .ref-list li:last-child {
+      border-bottom: none;
+    }
+
+    .ref-num {
+      color: var(--teal);
+      font-weight: 700;
+      margin-right: 8px;
+    }
+
+    /* FOOTER */
+    .foot {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .foot-brand {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .foot-tag {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="deck">
+
+    <!-- SLIDE 0 — COVER -->
+    <div class="slide active" id="slide-0">
+      <div class="bg-mesh"></div>
+      <div class="cover-content">
+        <div class="slide-label anim">AI-Powered Personal Health Management</div>
+        <h1 class="big-title anim"><span class="gradient-text">MediChain</span></h1>
+        <p class="cover-desc anim">
+          A personal and family medical record platform with integrated AI —
+          digital health companion for Vietnamese users.
+        </p>
+        <div class="anim">
+          <span class="team-pill"><strong>Leader:</strong> Nguyen Minh Huy — 24ITBB064</span>
+          <span class="team-pill"><strong>Members:</strong> Ngo Quang Dung — 24ITB030 &nbsp;|&nbsp; Phan Quoc Huy —
+            24ITE042</span>
+        </div>
+      </div>
+      <div class="foot">
+        <span class="foot-brand">MediChain — Academic Presentation</span>
+        <span class="foot-tag">April 2026</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 1 — AGENDA -->
+    <div class="slide" id="slide-1">
+      <div class="bg-mesh"></div>
+      <div class="slide-num">01 / 12</div>
+      <div class="slide-label anim">Agenda</div>
+      <h2 class="slide-title anim">Table of Contents</h2>
+      <div class="divider anim"></div>
+      <div class="two-col anim">
+        <ul class="overview-list">
+          <li>Background &amp; Motivation</li>
+          <li>Problem Description &amp; Modeling</li>
+          <li>Recommendation Idea</li>
+          <li>Scoring Formula &amp; Weights</li>
+          <li>System Architecture</li>
+          <li>Features &amp; Interface</li>
+        </ul>
+        <ul class="overview-list" style="counter-reset:ov 6;">
+          <li>Conclusion &amp; Insights</li>
+          <li>References</li>
+        </ul>
+      </div>
+      <div class="foot">
+        <span class="foot-brand">MediChain</span>
+        <span class="foot-tag">01 — AGENDA</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 2 — INTRODUCTION -->
+    <div class="slide" id="slide-2">
+      <div class="bg-mesh"></div>
+      <div class="slide-num">02 / 12</div>
+      <div class="slide-label anim">1 — Introduction</div>
+      <h2 class="slide-title anim">Background &amp; Motivation</h2>
+      <div class="divider anim"></div>
+      <div class="two-col anim">
+        <div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-title">The Current Problem</div>
+            <div class="card-body">
+              Most Vietnamese patients have <strong style="color:#fff">no centralized storage for personal medical
+                records</strong>.
+              Every hospital visit requires repeating the full medical history.
+              Drug information, allergies, and chronic conditions are scattered across paper documents.
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Risk of Self-Medication with OTC Drugs</div>
+            <div class="card-body">
+              An estimated 70% of people self-purchase over-the-counter (OTC) drugs
+              <strong style="color:#fff">without checking interactions or allergies</strong>,
+              leading to unpredictable adverse effects.
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="highlight-box" style="margin-bottom:16px;">
+            <div class="card-title">Research Question</div>
+            <p style="font-size:15px; color:#fff; line-height:1.6; margin-top:8px;">
+              How can we <span class="hl">personalize OTC drug recommendations</span> safely,
+              accounting for medical history, current conditions, and individual user feedback?
+            </p>
+          </div>
+          <div class="highlight-box">
+            <div class="card-title">Why This Matters</div>
+            <ul class="check-list" style="margin-top:8px;">
+              <li>Medical safety: automatic allergy and drug interaction checking</li>
+              <li>True personalization — not just symptom-based generic suggestions</li>
+              <li>Learns from each user's own feedback via collaborative filtering</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="foot">
+        <span class="foot-brand">MediChain</span>
+        <span class="foot-tag">02 — INTRODUCTION</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 3 — PROBLEM MODELING -->
+    <div class="slide" id="slide-3">
+      <div class="bg-mesh"></div>
+      <div class="slide-num">03 / 12</div>
+      <div class="slide-label anim">2 — Problem Description</div>
+      <h2 class="slide-title anim">Problem Modeling</h2>
+      <div class="divider anim"></div>
+      <div class="two-col anim" style="align-items:start;">
+        <div>
+          <p style="font-size:14px; color:var(--muted); margin-bottom:16px; line-height:1.6;">
+            The OTC drug recommendation task is modeled as a
+            <span class="hl">Personalized Ranking Problem</span>
+            with multi-dimensional medical safety constraints.
+          </p>
+          <div class="formula" style="margin-bottom:16px;">
+            <span style="color:var(--muted); font-size:12px;">Objective function</span><br />
+            <span style="font-size:15px;">score(u, d) = f(<em>profile</em><sub>u</sub>, <em>safety</em><sub>d,u</sub>,
+              <em>history</em><sub>u,d</sub>)</span>
+          </div>
+          <div class="card">
+            <div class="card-title">Notation</div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); line-height:2;">
+              <div><span style="color:var(--teal)">u</span> = User &nbsp;|&nbsp; <span
+                  style="color:var(--teal)">d</span> = Drug</div>
+              <div><span style="color:var(--teal)">s<sub>u</sub></span> = symptom input (natural language text)</div>
+              <div><span style="color:var(--teal)">r<sub>u,d</sub></span> = user u's rating (1–5 stars) for drug d</div>
+              <div><span style="color:var(--teal)">C<sub>u</sub></span> = safety constraints (allergies, pregnancy,
+                conditions)</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:14px;">
+            <div class="card-title">Input</div>
+            <ul class="check-list">
+              <li>User's symptoms in natural language</li>
+              <li>Medical profile: allergies, chronic conditions, current medications</li>
+              <li>Special states: pregnancy, breastfeeding</li>
+              <li>Personal drug rating history (if available)</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-title">Output</div>
+            <ul class="check-list">
+              <li>Ranked list of OTC drugs by composite score</li>
+              <li>Personalized dosage (based on weight and age)</li>
+              <li>Automatic safety warnings</li>
+              <li>Natural language explanation from AI (Dr. MediAI)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="foot">
+        <span class="foot-brand">MediChain</span>
+        <span class="foot-tag">03 — PROBLEM MODELING</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 4 — IDEA -->
+    <div class="slide" id="slide-4">
+      <div class="bg-mesh"></div>
+      <div class="slide-num">04 / 12</div>
+      <div class="slide-label anim">3 — Our Idea</div>
+      <h2 class="slide-title anim">Idea: <span class="gradient-text">Hybrid Scoring Engine</span></h2>
+      <div class="divider anim"></div>
+      <div class="formula anim" style="margin-bottom:20px;">
+        finalScore&nbsp;=&nbsp;
+        <span style="color:var(--teal)">(profileScore &times; w<sub>p</sub>)</span>&nbsp;+&nbsp;
+        <span style="color:#F8D775">(safetyScore &times; w<sub>s</sub>)</span>&nbsp;+&nbsp;
+        <span style="color:#5DADE2">(historyScore &times; w<sub>h</sub>)</span>
+      </div>
+      <div class="three-col anim">
+        <div class="card" style="border-top:2px solid var(--teal);">
+          <div class="card-title" style="color:var(--teal)">Profile Score</div>
+          <div class="card-body">
+            <strong style="color:#fff">Vector similarity</strong> between the user's symptoms
+            and each drug's indications, computed via Gemini Embedding
+            (<code>gemini-embedding-001</code>).<br /><br />
+            Age and BMI bonus/penalty applied on top.
+          </div>
+        </div>
+        <div class="card" style="border-top:2px solid #F8D775;">
+          <div class="card-title" style="color:#F8D775">Safety Score</div>
+          <div class="card-body">
+            <strong style="color:#fff">Hard filter</strong>: instantly eliminates (score = 0) any drug that
+            conflicts with allergies, pregnancy, or breastfeeding status.<br /><br />
+            Drug interactions incur a &minus;20 point penalty with a visible warning.
+            Safety always carries the highest weight.
+          </div>
+        </div>
+        <div class="card" style="border-top:2px solid #5DADE2;">
+          <div class="card-title" style="color:#5DADE2">History Score</div>
+          <div class="card-body">
+            <strong style="color:#fff">3-tier fallback:</strong><br />
+            1. Personal — user's own past ratings<br />
+            2. Collaborative Filtering — community signal<br />
+            3. Neutral = 50 + 5% &epsilon;-greedy exploration
+          </div>
+        </div>
+      </div>
+      <div class="foot">
+        <span class="foot-brand">MediChain</span>
+        <span class="foot-tag">04 — RECOMMENDATION IDEA</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 5 — SCORING DETAIL -->
+    <div class="slide" id="slide-5">
+      <div class="bg-mesh"></div>
+      <div class="slide-num">05 / 12</div>
+      <div class="slide-label anim">3 — Scoring Detail</div>
+      <h2 class="slide-title anim">Dynamic Weights &amp; Pipeline</h2>
+      <div class="divider anim"></div>
+      <div class="two-col anim" style="align-items:start;">
+        <div>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Weights shift based on <span
+              class="hl">user history availability</span>:</p>
+          <table class="weight-table">
+            <thead>
+              <tr>
+                <th>Component</th>
+                <th>New User</th>
+                <th>Returning User</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Safety (w<sub>s</sub>)</td>
+                <td style="color:#F8D775">0.45</td>
+                <td style="color:#F8D775">0.394</td>
+              </tr>
+              <tr>
+                <td>Profile (w<sub>p</sub>)</td>
+                <td style="color:var(--teal)">0.35</td>
+                <td style="color:var(--teal)">0.306</td>
+              </tr>
+              <tr>
+                <td>History (w<sub>h</sub>)</td>
+                <td style="color:#5DADE2">0.20</td>
+                <td style="color:#5DADE2">0.30 &uarr;</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="code-block" style="margin-top:14px; font-size:12px;">
+            <span class="c-com">// Example: Paracetamol, loyal user 4 stars</span><br />
+            <span class="c-key">profileScore</span> <span class="c-op">=</span> <span class="c-num">85</span>&nbsp;<span
+              class="c-op">|</span>&nbsp;
+            <span class="c-key">safetyScore</span> <span class="c-op">=</span> <span class="c-num">80</span><br />
+            <span class="c-key">historyScore</span> <span class="c-op">=</span> <span class="c-num">96</span> <span
+              class="c-com">(EFFECTIVE + 4 stars)</span><br />
+            <span class="c-key">finalScore</span> <span class="c-op">=</span>
+            <span class="c-num">26.01</span><span class="c-op">+</span><span class="c-num">31.52</span><span
+              class="c-op">+</span><span class="c-num">28.80</span>
+            <span class="c-op">=</span> <span style="color:#0ABFBC; font-weight:700;">86.3</span>
+          </div>
+        </div>
+        <div>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Request processing flow:</p>
+          <div class="pipeline" style="flex-direction:column; gap:8px;">
+            <div class="pipe-step" style="text-align:left; display:flex; align-items:center; gap:14px;">
+              <div>
+                <div class="pipe-label">Symptom Input</div>
+                <div class="pipe-sub">Natural language from user</div>
+              </div>
+            </div>
+            <div class="pipe-arrow" style="width:100%;text-align:center;">&#8595;</div>
+            <div class="pipe-step" style="text-align:left; display:flex; align-items:center; gap:14px;">
+              <div>
+                <div class="pipe-label">Embedding + Vector Search</div>
+                <div class="pipe-sub">pgvector cosine similarity</div>
+              </div>
+            </div>
+            <div class="pipe-arrow" style="width:100%;text-align:center;">&#8595;</div>
+            <div class="pipe-step" style="text-align:left; display:flex; align-items:center; gap:14px;">
+              <div>
+                <div class="pipe-label">Safety Engine (Hard Filter)</div>
+                <div class="pipe-sub">Eliminate any violating drug immediately</div>
+              </div>
+            </div>
+            <div class="pipe-arrow" style="width:100%;text-align:center;">&#8595;</div>
+            <div class="pipe-step" style="text-align:left; display:flex; align-items:center; gap:14px;">
+              <div>
+                <div class="pipe-label">Hybrid Scoring + Rank</div>
+                <div class="pipe-sub">Profile + Safety + History</div>
+              </div>
+            </div>
+            <div class="pipe-arrow" style="width:100%;text-align:center;">&#8595;</div>
+            <div class="pipe-step" style="text-align:left; display:flex; align-items:center; gap:14px;">
+              <div>
+                <div class="pipe-label">AI Explanation (Llama 70B)</div>
+                <div class="pipe-sub">Explain + calculate weight-based dosage</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="foot">
+        <span class="foot-brand">MediChain</span>
+        <span class="foot-tag">05 — SCORING DETAIL</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 6 — DOMAIN & DATA -->
+    <div class="slide" id="slide-6">
+      <div class="bg-mesh"></div>
+      <div class="slide-num">06 / 12</div>
+      <div class="slide-label anim">Domain &amp; Data</div>
+      <h2 class="slide-title anim">Application Domain &amp; Data Collection</h2>
+      <div class="divider anim"></div>
+      <div class="two-col anim" style="align-items:start;">
+        <div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-title">Domain: Personal Healthcare</div>
+            <ul class="check-list" style="margin-top:10px;">
+              <li>Electronic personal health records (EHR)</li>
+              <li>OTC pharmaceutical consultation</li>
+              <li>Vital signs monitoring</li>
+              <li>Medication management &amp; interaction detection</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-title">Target Users</div>
+            <ul class="check-list" style="margin-top:10px;">
+              <li>Elderly users — managing multi-condition medication regimens</li>
+              <li>Young adults — using AI for minor symptom assessment</li>
+              <li>Parents — managing health records for the whole family</li>
+            </ul>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-title">OTC Drug Database</div>
+            <ul class="check-list" style="margin-top:10px;">
+              <li>Drug entries: name, ingredients, indications, contraindications</li>
+              <li>Vector embedding per drug via <code>gemini-embedding-001</code></li>
+              <li>Stored in <span class="hl">pgvector</span> for cosine similarity search</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-title">User Feedback Loop</div>
+            <ul class="check-list" style="margin-top:10px;">
+              <li>1–5 star rating after using a recommended drug</li>
+              <li>Outcome labels: EFFECTIVE / PARTIALLY / NOT_EFFECTIVE / SIDE_EFFECT</li>
+              <li>Feedback continuously refines historyScore and CF model</li>
+              <li>Collaborative Filtering batch job runs nightly at 2 AM</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="foot">
+        <span class="foot-brand">MediChain</span>
+        <span class="foot-tag">06 — DOMAIN &amp; DATA</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 7 — SYSTEM ARCHITECTURE -->
+    <div class="slide" id="slide-7">
+      <div class="bg-mesh"></div>
+      <div class="slide-num">07 / 12</div>
+      <div class="slide-label anim">4 — Implementation</div>
+      <h2 class="slide-title anim">How the <span class="gradient-text">Recommendation System</span> Works</h2>
+      <div class="divider anim"></div>
+
+      <div class="pipeline anim" style="gap:0; margin-bottom:20px;">
+        <div class="pipe-step" style="text-align:center;">
+          <div class="pipe-label">Symptoms</div>
+          <div class="pipe-sub">Natural language</div>
+        </div>
+        <div class="pipe-arrow">&#8594;</div>
+        <div class="pipe-step" style="text-align:center; border-color:rgba(10,191,188,.3);">
+          <div class="pipe-label">Embedding</div>
+          <div class="pipe-sub">Gemini API → vector</div>
+        </div>
+        <div class="pipe-arrow">&#8594;</div>
+        <div class="pipe-step" style="text-align:center; border-color:rgba(10,191,188,.3);">
+          <div class="pipe-label">Vector Search</div>
+          <div class="pipe-sub">pgvector cosine sim</div>
+        </div>
+        <div class="pipe-arrow">&#8594;</div>
+        <div class="pipe-step" style="text-align:center; border-color:rgba(248,215,117,.4);">
+          <div class="pipe-label">Safety Filter</div>
+          <div class="pipe-sub">Hard block: allergy / pregnancy</div>
+        </div>
+        <div class="pipe-arrow">&#8594;</div>
+        <div class="pipe-step" style="text-align:center; border-color:rgba(93,173,226,.4);">
+          <div class="pipe-label">Hybrid Score</div>
+          <div class="pipe-sub">Profile + Safety + History</div>
+        </div>
+        <div class="pipe-arrow">&#8594;</div>
+        <div class="pipe-step"
+          style="text-align:center; border-color:rgba(10,191,188,.5); background:rgba(10,191,188,.06);">
+          <div class="pipe-label">AI Explanation</div>
+          <div class="pipe-sub">Llama 70B — dosage calc</div>
+        </div>
+      </div>
+
+      <div class="card-grid cols3 anim">
+        <div class="card" style="border-top:2px solid var(--teal);">
+          <div class="card-title">Step 1 — Embedding &amp; Vector Search</div>
+          <div class="card-body" style="line-height:1.7;">
+            Symptoms are converted to a <span class="hl">numerical vector</span>
+            via Gemini Embedding. The system computes cosine similarity
+            against vectors for <strong style="color:#fff">every drug</strong> in the database
+            (pgvector) and selects the top-N candidates.
+          </div>
+        </div>
+        <div class="card" style="border-top:2px solid #F8D775;">
+          <div class="card-title">Step 2 — Safety Filter (Hard Block)</div>
+          <div class="card-body" style="line-height:1.7;">
+            Each candidate drug is checked immediately:<br />
+            Allergy match &rarr; <strong style="color:#F8D775">eliminated (score = 0)</strong><br />
+            Pregnancy / breastfeeding conflict &rarr; <strong style="color:#F8D775">eliminated (score =
+              0)</strong><br />
+            Drug interaction &rarr; <strong style="color:#F8D775">&minus;20 points</strong> + warning label
+          </div>
+        </div>
+        <div class="card" style="border-top:2px solid #5DADE2;">
+          <div class="card-title">Step 3 — Hybrid Score &amp; AI Explain</div>
+          <div class="card-body" style="line-height:1.7;">
+            Remaining drugs are scored and ranked. The AI receives the
+            <strong style="color:#fff">engine-approved list</strong>,
+            calculates weight- and age-adjusted dosages, and explains
+            each drug in natural language.<br />
+            <span style="color:var(--teal); font-size:12px;">AI cannot add or remove drugs from the list.</span>
+          </div>
+        </div>
+      </div>
+      <div class="foot">
+        <span class="foot-brand">MediChain</span>
+        <span class="foot-tag">07 — SYSTEM ARCHITECTURE</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 8 — FEATURES -->
+    <div class="slide" id="slide-8">
+      <div class="bg-mesh"></div>
+      <div class="slide-num">08 / 12</div>
+      <div class="slide-label anim">4 — Features</div>
+      <h2 class="slide-title anim">Implemented Features</h2>
+      <div class="divider anim"></div>
+      <div class="card-grid cols4 anim">
+        <div class="card">
+          <div class="card-title">Medical Records</div>
+          <div class="card-body">Diagnoses, treatments, and visit history on a timeline</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Medication Manager</div>
+          <div class="card-body">Track active medications, detect interactions, send reminders</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Appointments</div>
+          <div class="card-body">Schedule follow-up visits; upcoming alerts on the dashboard</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Vital Signs</div>
+          <div class="card-body">Blood pressure, heart rate, blood sugar — abnormal value alerts</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Dr. MediAI</div>
+          <div class="card-body">Virtual doctor chatbot — reads user profile, gives personalized answers</div>
+        </div>
+        <div class="card">
+          <div class="card-title">OTC Recommendation</div>
+          <div class="card-body">Hybrid Scoring Engine — safe and personalized drug suggestions</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Profile Sharing</div>
+          <div class="card-body">Time-limited read-only link for doctors — no account required</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Multilingual</div>
+          <div class="card-body">Vietnamese &amp; English support; AI auto-switches response language</div>
+        </div>
+      </div>
+      <div class="foot">
+        <span class="foot-brand">MediChain</span>
+        <span class="foot-tag">08 — FEATURES</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 9 — CONCLUSION -->
+    <div class="slide" id="slide-9">
+      <div class="bg-mesh"></div>
+      <div class="slide-num">09 / 12</div>
+      <div class="slide-label anim">5 — Conclusion</div>
+      <h2 class="slide-title anim">Conclusion &amp; Insights</h2>
+      <div class="divider anim"></div>
+      <div class="two-col anim" style="align-items:start;">
+        <div>
+          <div class="card" style="margin-bottom:16px; border-left:3px solid var(--teal);">
+            <div class="card-title">Key Takeaways</div>
+            <ul class="check-list" style="margin-top:10px;">
+              <li><strong style="color:#fff">Safety-first design</strong> — in healthcare, safety cannot be traded for
+                accuracy</li>
+              <li><strong style="color:#fff">Dynamic weights</strong> handle the cold-start problem better than fixed
+                formulas</li>
+              <li><strong style="color:#fff">Epsilon-greedy exploration</strong> prevents filter bubbles in medical
+                recommendations</li>
+              <li><strong style="color:#fff">AI as an explainer</strong> — not the final decision maker</li>
+            </ul>
+          </div>
+          <div class="card" style="border-left:3px solid #5DADE2;">
+            <div class="card-title">Future Work</div>
+            <ul class="check-list" style="margin-top:10px;">
+              <li>Push notifications for medication reminders</li>
+              <li>Doctor identity verification for profile sharing</li>
+              <li>OCR integration to scan paper prescriptions</li>
+              <li>Larger CF model as real user data accumulates</li>
+            </ul>
+          </div>
+        </div>
+        <div>
+          <div class="highlight-box" style="margin-bottom:16px;">
+            <div class="card-title" style="margin-bottom:6px;">What We Learned</div>
+            <p style="font-size:13px; color:var(--muted); line-height:1.7;">
+              Building a medical AI system requires a <span class="hl">defensive mindset</span> —
+              validate every input, log every decision. This project taught us the
+              real difference between a product that <em>works</em> and one that is
+              <em>safe for real users</em>.
+            </p>
+          </div>
+          <div class="metric-row">
+            <div class="metric">
+              <div class="m-val">10</div>
+              <div class="m-lbl">Backend Services</div>
+            </div>
+            <div class="metric">
+              <div class="m-val">3</div>
+              <div class="m-lbl">Scoring Layers</div>
+            </div>
+            <div class="metric">
+              <div class="m-val">5</div>
+              <div class="m-lbl">User Personas</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="foot">
+        <span class="foot-brand">MediChain</span>
+        <span class="foot-tag">09 — CONCLUSION</span>
+      </div>
+    </div>
+
+
+
+    <!-- SLIDE 11 — REFERENCES -->
+    <div class="slide" id="slide-11">
+      <div class="bg-mesh"></div>
+      <div class="slide-num">11 / 12</div>
+      <div class="slide-label anim">6 — References</div>
+      <h2 class="slide-title anim">References</h2>
+      <div class="divider anim"></div>
+      <ul class="ref-list anim">
+        <li><span class="ref-num">[1]</span> Koren, Y., Bell, R., &amp; Volinsky, C. (2009). <em>Matrix Factorization
+            Techniques for Recommender Systems.</em> IEEE Computer, 42(8), 30–37.</li>
+        <li><span class="ref-num">[2]</span> WHO Essential Medicines List (2023). <em>Model List of Essential Medicines,
+            23rd edition.</em> World Health Organization.</li>
+        <li><span class="ref-num">[3]</span> Su, X., &amp; Khoshgoftaar, T. M. (2009). <em>A Survey of Collaborative
+            Filtering Techniques.</em> Advances in Artificial Intelligence.</li>
+        <li><span class="ref-num">[4]</span> Google. (2024). <em>Gemini Embedding API Documentation —
+            gemini-embedding-001.</em> Google AI for Developers.</li>
+        <li><span class="ref-num">[5]</span> Groq. (2024). <em>Llama 3.3 70B Versatile — API Reference.</em> Groq Cloud
+          Documentation.</li>
+        <li><span class="ref-num">[6]</span> pgvector contributors. (2023). <em>pgvector: Open-source vector similarity
+            search for PostgreSQL.</em> GitHub.</li>
+        <li><span class="ref-num">[7]</span> Sutton, R. S., &amp; Barto, A. G. (2018). <em>Reinforcement Learning: An
+            Introduction (Chapter 2 — Multi-armed Bandits / &epsilon;-Greedy).</em> MIT Press.</li>
+      </ul>
+      <div class="foot">
+        <span class="foot-brand">MediChain</span>
+        <span class="foot-tag">11 — REFERENCES</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 12 — THANK YOU -->
+    <div class="slide" id="slide-12">
+      <div class="bg-mesh"></div>
+      <div class="cover-content" style="text-align:center; align-items:center;">
+        <div class="slide-label anim" style="text-align:center;">MediChain — 2026</div>
+        <h1 class="big-title anim"><span class="gradient-text">Thank You</span></h1>
+        <p class="cover-desc anim" style="text-align:center;">
+          Thank you for your time and attention.
+        </p>
+        <div class="anim">
+          <span class="badge">Q &amp; A</span>
+        </div>
+        <div style="margin-top:32px; display:flex; gap:16px; flex-wrap:wrap; justify-content:center;" class="anim">
+          <span class="team-pill"><strong>Leader:</strong> Nguyen Minh Huy — 24ITBB064</span>
+          <span class="team-pill"><strong>Members:</strong> Ngo Quang Dung — MSV &nbsp;|&nbsp; Phan Quoc Huy —
+            24ITE042</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end .deck -->
+
+  <!-- NAVIGATION -->
+  <div id="nav">
+    <button id="btn-prev" title="Previous">&#8592;</button>
+    <div class="dot-track" id="dot-track"></div>
+    <span id="slide-info">1 / 13</span>
+    <button id="btn-next" title="Next">&#8594;</button>
+    <button id="btn-fs" title="Fullscreen">&#x26F6;</button>
+  </div>
+
+  <script>
+    const TOTAL = 12;
+    let current = 0;
+    const slides = document.querySelectorAll('.slide');
+    const dotTrack = document.getElementById('dot-track');
+    const info = document.getElementById('slide-info');
+
+    for (let i = 0; i < TOTAL; i++) {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i === 0 ? ' active' : '');
+      d.addEventListener('click', () => goTo(i));
+      dotTrack.appendChild(d);
+    }
+
+    function goTo(n) {
+      if (n < 0 || n >= TOTAL) return;
+      slides.forEach(s => s.classList.remove('active', 'exit'));
+      current = n;
+      slides[current].classList.add('active');
+      document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === current));
+      info.textContent = `${current + 1} / ${TOTAL}`;
+    }
+
+    document.getElementById('btn-next').addEventListener('click', () => goTo(current + 1));
+    document.getElementById('btn-prev').addEventListener('click', () => goTo(current - 1));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'ArrowDown') goTo(current + 1);
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goTo(current - 1);
+    });
+
+    const btnFs = document.getElementById('btn-fs');
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    }
+    btnFs.addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', () => {
+      btnFs.textContent = document.fullscreenElement ? '\u2715' : '\u26F6';
+    });
+  </script>
+</body>
+
+</html>
